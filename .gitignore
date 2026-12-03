@@ -1,0 +1,5 @@
+src/obj/
+src/ATH9K.OS2
+*.obj
+*.map
+*.err

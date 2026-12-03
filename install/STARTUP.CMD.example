@@ -1,0 +1,8 @@
+@echo off
+rem STARTUP.CMD lines for the ATH9K (QCA9565 / AR9565) driver.
+rem The chip needs no firmware. The driver brings the adapter up on the first request of the Wireless
+rem LAN Monitor or wpa_supplicant; to bring it up at once (and see the result on COM1):
+echo up > \DEV\WRND32$
+rem Keep this BEFORE anything that starts the network stack, so the driver knows the adapter's
+rem address when the protocols bind (or set NETADDRESS in PROTOCOL.INI, see ATHMAC.CMD).
+rem The state can be read at any time:  copy \DEV\WRND32$ con

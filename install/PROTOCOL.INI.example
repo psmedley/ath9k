@@ -1,0 +1,27 @@
+[PROT_MAN]
+
+   DRIVERNAME = PROTMAN$
+
+[IBMLXCFG]
+
+   TCPIP_NIF = TCPIP.NIF
+   ATH9K_NIF = ATH9K.NIF
+
+[TCPIP_NIF]
+
+   DriverName = TCPIP$
+   Bindings = ATH9K_NIF
+
+[ATH9K_NIF]
+
+   DriverName = WRND32$
+
+   ; The adapter's address (EEPROM= in the status text, or run ATHMAC.CMD once). Recommended: TCP/IP
+   ; copies the address when it binds, which can be before the adapter is brought up.
+   ; NETADDRESS = "001122334455"
+
+   ; Optional: join only access points on this 2.4 GHz channel (1-13).
+   ; CHANNEL = 6
+
+   ; Optional: drop retransmitted frames the driver already passed on (default on).
+   ; DEDUP = ON
