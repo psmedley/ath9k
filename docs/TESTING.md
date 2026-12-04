@@ -32,6 +32,8 @@ Look at:
 | `MAC=... EEPROM=...` | the adapter's address (not 00:00:...) |
 | `CH=1 NOISE=-1xx` | the first reset worked; noise around -110 to -95 |
 | `IRQS=` | grows when frames arrive; `0` means no interrupt: the driver still works through polling, slowly |
+| `IRQ=.. MSI=1/vv/stage7 ...` | `MSI=1`: an MSI vector `vv` from ACPI.PSD is in use. `MSI=0` with `stage`: 1 no ACPI.PSD, 2 PSD table not found, 3 allocation refused (`rc`), 5 SetIRQ refused (`sirq`); the legacy `LINE` is used then. If `IRQS=` stays 0 with MSI, try `MSI = 0` in PROTOCOL.INI, and with the line, `IRQ = n` |
+| `RM=stage4/0000/irq0000` | registered with the Resource Manager (stage < 4 or non-zero codes: it was not; harmless for the driver) |
 | `RX frames=... beacons=...` | grows within seconds near any access point |
 
 `LASTERR=hardware init failed` with a negative number: the Linux errno from `ath9k_hw_init`

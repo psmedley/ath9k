@@ -23,5 +23,14 @@
    ; Optional: join only access points on this 2.4 GHz channel (1-13).
    ; CHANNEL = 6
 
+   ; Optional: interrupts. By default the driver asks ACPI.PSD for an MSI vector and uses the
+   ; legacy PCI interrupt line when that fails. MSI = 0 always uses the line; IRQ = n uses line n
+   ; (when the PCI interrupt line register is wrong).
+   ; MSI = 0
+   ; IRQ = 11
+
+   ; Optional: RM = 0 skips registering the driver, adapter and interrupt with the Resource Manager.
+   ; RM = 0
+
    ; Optional: drop retransmitted frames the driver already passed on (default on).
    ; DEDUP = ON

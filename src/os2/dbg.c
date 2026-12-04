@@ -257,6 +257,12 @@ static void build_status(void)
    ps(g_cfgmac ? " (PROTOCOL.INI NETADDRESS)" : " (EEPROM)"); ps(" EEPROM="); pmac(g_eep_mac); nl();
    ps("NETS="); ph(g_nnet, 4); ps(" IRQS="); ph(g_irq_count, 8); ps(" SPUR="); ph(g_irq_spurious, 4);
    ps(" ISR="); ph(g_hw_isr_last, 8); ps(" HOOK="); ph(g_hook_runs, 8); ps(" SVC="); ph(g_svc_runs, 8); nl();
+   ps("IRQ="); ph(g_pci_irq, 2); ps(" LINE="); ph(g_pci_line, 2); ps(" PIN="); ph(g_pci_pin, 1);
+   ps(" HOOKED="); ph(g_irq_hooked, 1); ps(" FORCE="); ph(g_irq_force, 2);
+   ps(" MSI="); ph(g_msi, 1); ps("/"); ph(g_msi_irq, 2); ps("/stage"); ph(g_msi_stage, 1); ps("/att"); ph(g_psd_attach_rc, 4);
+   ps("/rc"); ph((ULONG)g_msi_rc, 8); ps("/sirq"); ph(g_msi_sirq, 4); ps("/calls"); ph(g_irq_calls, 2); ps("/ar"); ph(g_msi_ar, 4);
+   ps(g_nomsi ? " (MSI=0)" : ""); ps(" RM=stage"); ph(g_rm_stage, 1); ps("/"); ph((ULONG)g_rm_rc, 4);
+   ps("/irq"); ph((ULONG)g_rm_irq_rc, 4); ps(g_norm ? " (RM=0)" : ""); nl();
    ps("SCAN channels="); pd(g_scan_ch_n); ps(" probes="); pd(g_scan_probes); ps(" ms="); pd((long)g_scan_ms); nl();
    ps("IOCTLS="); ph(g_ioctl_n, 4); ps(" OTHER="); ph(g_bad_n, 4); ps(" LASTOTHER(cat/func)="); ph(g_bad_cf, 4);
    ps(" LANNUM="); ph(g_lannum, 2); nl();

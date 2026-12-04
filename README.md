@@ -24,7 +24,8 @@ ath9k driver core and mac80211 do for one station. The AR9565 needs **no firmwar
 
 | Part | Code | Status |
 |---|---|---|
-| Find the card, size and map BAR0, DMA memory, INTx interrupt + context hook | `os2/pci.c`, `os2/mem.c` | written |
+| Find the card, size and map BAR0, DMA memory | `os2/pci.c`, `os2/mem.c` | written |
+| Interrupt: MSI vector from ACPI.PSD, else the legacy line; context hook; Resource Manager registration | `os2/pci.c`, `os2/startup16.asm`, `os2/rt32.asm` | written |
 | Chip init: reset, PLL, ini tables, OTP/EEPROM (MAC address, calibration, regdomain), keycache | `hal/*` (Linux), `ath/main.c` | written |
 | Channel changes, calibration (short/long), ANI, fatal-error and watchdog resets | `hal/*`, `ath/main.c` | written |
 | Receive: two EDMA FIFOs (HP/LP), 4 KB buffers, hardware CCMP decryption | `ath/recv.c` | written |

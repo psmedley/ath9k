@@ -18,7 +18,7 @@
 #include "os2dd.h"
 
 #define DRV_NAME        "ATH9K"
-#define DRV_VERSION     "0.1.1"
+#define DRV_VERSION     "0.1.2"
 #define DRV_BUILD       "mixed16/32"
 #define DRV_NIF         "ATH9K_NIF"
 #define DRV_NIF_LC      "ath9k_nif"
@@ -60,7 +60,14 @@ void   qc_msleep(USHORT ms);            /* task time only: KernBlock with a time
 #define AR9565_DEV_ID   0x0036                  /* QCA9565 / AR9565 (WB335), 1x1 2.4 GHz 802.11bgn     */
 extern USHORT g_pci_bdf;                 /* bus << 8 | dev << 3 | fn, 0xFFFF = not found          */
 extern USHORT g_pci_ven, g_pci_dev, g_pci_subven, g_pci_subdev;
-extern UCHAR  g_pci_rev, g_pci_irq, g_pci_cls;
+extern UCHAR  g_pci_rev, g_pci_irq, g_pci_cls, g_pci_pin, g_pci_line;
+extern UCHAR  g_irq_force;               /* PROTOCOL.INI IRQ = n                                  */
+extern UCHAR  g_msi, g_msi_irq, g_nomsi, g_norm;    /* MSI in use / its vector / MSI = 0 / RM = 0 */
+extern USHORT g_psd_attach_rc, g_msi_stage, g_msi_sirq, g_irq_calls, g_msi_ar, g_rm_stage;
+extern long   g_msi_rc, g_rm_rc, g_rm_irq_rc;
+extern ULONG  g_psd_tbl;
+void   msi_init(void);                   /* INIT: find ACPI.PSD (ACPICA$)                          */
+void   rm_register(void);                /* INIT: driver + adapter with the Resource Manager        */
 extern ULONG  g_bar0;                    /* physical address of BAR0                              */
 extern ULONG  g_bar_len;                 /* its size (sized at INIT)                              */
 int    pci_find(void);                   /* 0 = found an AR9565                                   */
@@ -72,7 +79,7 @@ int    pci_enable(void);                 /* memory space + bus master, ASPM off 
 int    bar_map(void);                    /* flat 32-bit BAR0 mapping (KernVMAlloc KEE_VMA_PHYS)   */
 ULONG  ath_rd(ULONG off);                /* one 32-bit MMIO read of BAR0 + off                    */
 void   ath_wr(ULONG off, ULONG v);
-int    irq_hook(void);
+int    irq_hook(void);                   /* MSI vector from ACPI.PSD, else the legacy line         */
 void   hook_arm(void);
 void   irq_unhook(void);
 int    hook_init(void);

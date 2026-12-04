@@ -582,6 +582,14 @@ int ath_up(void)
                ATH9K_INT_RXHP | ATH9K_INT_RXLP;
    if (ah->config.hw_hang_checks & HW_BB_WATCHDOG)
       ah->imask |= ATH9K_INT_BB_WATCHDOG;
+   /* The interrupt first: an MSI vector from ACPI.PSD (the PSD sets up the card's MSI capability),
+    * else the legacy line. The chip's own MSI switch (AR_PCIE_MSI, AR_INTCFG) is set by the hardware
+    * layer in the reset when ah->msi_enabled is, as Linux's ath9k with use_msi. Without any
+    * interrupt the request path still polls. */
+   if (hook_init() == 0)
+      irq_hook();
+   ah->msi_enabled = g_msi ? true : false;
+   ah->msi_reg = 0;
    g_hw_ready = 1;                                  /* the service path may run from here on     */
    g_in_reset = 1;
    /* ath9k_start: interrupts count as disabled once (reference -1), so the enable after the
@@ -603,8 +611,6 @@ int ath_up(void)
    ath9k_hw_enable_interrupts(ah);
    ath9k_hw_reset_tsf(ah);
    g_noise = (short)ah->noise;
-   if (hook_init() == 0)
-      irq_hook();                                   /* without an interrupt the request path polls */
    g_hw_state = 5;
    tstr("[" DRV_NAME " ready "); tstr(ath_chip_name()); tstr("]"); tnl();
    return 0;

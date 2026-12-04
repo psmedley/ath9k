@@ -1,7 +1,7 @@
 [ATH9K]
 Type = NDIS
 Title = "Qualcomm Atheros QCA9565 802.11n PCIe WLAN (ath9k, OS/2 native)"
-Version = 0.1.1
+Version = 0.1.2
 DriverName = WRND32$
 Xports = NETBEUI, LANDD
 

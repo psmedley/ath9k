@@ -35,7 +35,24 @@ size, EEPROM read through `AR_EEPROM_STATUS_DATA`), no-op power-save ops, the 14
 the key cache reset (`ath9k_cmn_init_crypto`), the MAC address (EEPROM, or `NETADDRESS`), DMA rings,
 and the first `ath9k_hw_reset` on channel 1 (or `CHANNEL=`).
 
-## 3. Execution contexts
+## 3. Interrupt setup and the Resource Manager
+
+At INIT the driver finds ACPI.PSD's IDC entry (`ACPICA$`) by walking the device driver chain, and
+registers itself and the adapter with the Resource Manager (`RESMGR$`: RMCreateDriver,
+RMCreateAdapter), the way Drv32-based drivers do. At bring-up, before the first hardware reset,
+`irq_hook` asks the PSD for one MSI vector for the card's bus/device/function (the PSD programs the
+card's MSI capability) and installs the handler on it with DevHlp SetIRQ (not shared). It then sets
+`ah->msi_enabled`, so the hardware layer turns on the chip's own MSI path in every reset
+(`AR_INTCFG`, `AR_PCIE_MSI`, `AR_INTR_PRIO_ASYNC_*`), as Linux ath9k does with `use_msi=1`. If no
+vector is given or SetIRQ refuses it, MSI is switched off again in the card, the saved interrupt line
+is written back to config offset 0x3C (the PSD clears it), and the legacy line is hooked as shared.
+The interrupt in use is added to the adapter's RM resources. `MSI = 0`, `IRQ = n` and `RM = 0` in
+PROTOCOL.INI change this; the `IRQ= ... MSI=... RM=...` status line shows what happened.
+
+Note: Linux uses INTx for ath9k by default and MSI only on machines where INTx is known not to work.
+If MSI misbehaves on a machine, `MSI = 0` gives the Linux default.
+
+## 4. Execution contexts
 
 * **Interrupt** (`ath_irq`, from `os2/pci.c`): `ath9k_hw_intrpend`, `ath9k_hw_getisr`, mask with
   `ah->imask`; TXURN raises the trigger level, RXEOL masks RXEOL/RXORN, FATAL/BB watchdog request a reset;
@@ -52,7 +69,7 @@ and the first `ath9k_hw_reset` on channel 1 (or `CHANNEL=`).
   These may wait (`ath_wait`, `ath_settle`, which keep running the service path).
 * **NDIS transmit** (any context): `sta_tx` -> `tx_frame`, which never waits (`-2` = busy).
 
-## 4. Resets and channels
+## 5. Resets and channels
 
 `hw_reset` follows `ath_reset_internal`: interrupts off, `rx_stop` (`ath_stoprecv`: abort PCU receive,
 filter 0, stop receive DMA), `tx_drain` (abort transmit DMA, buffers back), `ath9k_hw_reset(ah, chan,
@@ -61,7 +78,7 @@ BSSID/AID, `rx_start` (`ath_edma_start_recv` + `ath_opmode_init`), transmit powe
 mask, interrupts on. Calibration data (`caldata`) is kept for the operating channel and not used while
 scanning, as Linux does for off-channel work.
 
-## 5. Receive (`ath/recv.c`)
+## 6. Receive (`ath/recv.c`)
 
 AR9003 receive is "EDMA": two FIFOs (high priority 16 entries, low priority up to 128) take buffer
 addresses; the hardware writes a 48-byte status at the start of each buffer. The driver keeps 16 + 48
@@ -77,7 +94,7 @@ The 4-byte header padding is removed, the FCS cut. Signal = noise floor + `rs_rs
 The receive filter is `UCAST|BCAST|MCAST|CONTROL_WRAPPER` plus `BEACON` (all beacons, not associated)
 or `MYBEACON` (associated), with bssid mask all-ones and multicast filter open.
 
-## 6. Transmit (`ath/xmit.c`)
+## 7. Transmit (`ath/xmit.c`)
 
 One hardware queue (best effort, default contention parameters) carries everything. 32 buffers of 2.5 KB,
 each starting with its `ar9003_txc` descriptor (filled by `ath9k_hw_set_txdesc`). The queue's FIFO takes 8
@@ -95,7 +112,7 @@ speed). Data frames use series 0 = current step x3, then the two steps below x2,
 rate x3. Ten successes on series 0 step up; two failures (one right after stepping up) step down.
 Management, EAPOL and group-addressed frames go at the lowest basic rate.
 
-## 7. Station (`ath/sta.c`)
+## 8. Station (`ath/sta.c`)
 
 * **Scan**: channels 1-11 actively (two probe requests at 1 Mb/s, ~90 ms per channel), 12-13 passively
   outside FCC domains (`ath_max_channel`). Beacons and probe responses fill a 24-entry table (BSSID, SSID,
@@ -116,7 +133,7 @@ Management, EAPOL and group-addressed frames go at the lowest basic rate.
 * **Link loss**: deauthentication/disassociation from the AP, or no beacon for 6 s (after 2 s the AP is
   probed with a directed probe request every second).
 
-## 8. Limits and next steps
+## 9. Limits and next steps
 
 * No 40 MHz, no A-MPDU, no Block Ack, no short GI on transmit, single stream (the chip is 1x1).
 * No antenna-diversity algorithm (`ath9k/antenna.c`) and no Bluetooth coexistence: the WB335 combo cards
