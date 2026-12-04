@@ -10,7 +10,7 @@ system os2v2 physdevice
 name ATH9K.OS2
 option quiet,map=ATH9K.map,verbose,caseexact,int,tog,dosseg,eliminate,nodefaultlibs,alignment=16
 option modname='ATH9K'
-option description '@#ATH9K-OS2:0.1.0#@##1## 03 Dec 2026 12:00:00     ARCAOS-DEV::en:US:1:::@@Qualcomm Atheros QCA9565/AR9565 (ath9k, mixed 16/32) PCIe WiFi driver for OS/2 and ArcaOS'
+option description '@#ATH9K-OS2:0.1.1#@##1## 04 Dec 2026 12:00:00     ARCAOS-DEV::en:US:1:::@@Qualcomm Atheros QCA9565/AR9565 (ath9k, mixed 16/32) PCIe WiFi driver for OS/2 and ArcaOS'
 segment class 'DATA16' shared
 segment class 'DATA'   shared
 segment class 'CONST'  shared

@@ -18,7 +18,7 @@
 #include "os2dd.h"
 
 #define DRV_NAME        "ATH9K"
-#define DRV_VERSION     "0.1.0"
+#define DRV_VERSION     "0.1.1"
 #define DRV_BUILD       "mixed16/32"
 #define DRV_NIF         "ATH9K_NIF"
 #define DRV_NIF_LC      "ath9k_nif"

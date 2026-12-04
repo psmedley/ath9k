@@ -584,6 +584,9 @@ int ath_up(void)
       ah->imask |= ATH9K_INT_BB_WATCHDOG;
    g_hw_ready = 1;                                  /* the service path may run from here on     */
    g_in_reset = 1;
+   /* ath9k_start: interrupts count as disabled once (reference -1), so the enable after the
+    * first reset brings the count to 0 and really turns them on */
+   atomic_set(&ah->intr_ref_cnt, -1);
    r = ath9k_hw_reset(ah, chan_of(g_forcech ? g_forcech : 1), NULL, false);
    if (r) {
       g_hw_ready = 0;
